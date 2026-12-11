@@ -5,6 +5,13 @@ All notable changes to the Academic Research MCP Suite will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.4] - 2026-12-11
+
+### Fixed
+
+- Re-release of 1.1.3 fixes under a new version number; npm staged 1.1.3 during a failed publish attempt and the slot could not be reused.
+  All changes are identical to the 1.1.3 entry below.
+
 ## [1.1.3] - 2026-12-11
 
 ### Fixed
