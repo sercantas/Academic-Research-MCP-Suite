@@ -667,7 +667,7 @@ const GenerateOutputSchema = z.object({
 const server = new Server(
   {
     name: "academic-code-generator", // Updated name
-    version: "1.0.0",
+    version: "1.1.3",
   },
   {
     capabilities: {
@@ -785,15 +785,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         analysis_scripts[scriptFilename] = scriptContent;
       }
 
-      // Mock exploratory findings
+      // Template-only exploratory findings — no data was read or inspected
       const exploratory_findings = {
-        description: `Initial EDA on ${cleaned_data} suggests data is ready for analysis. Key variables checked.`,
-        // Outliers might be detected by the EDA script itself if it's more sophisticated.
-        // For this mock, we'll add a generic note.
-        outliers: "Outlier detection was part of the EDA script. Check script output for details.",
+        description: `[TEMPLATE — no data inspected] Scripts were generated for "${cleaned_data}" based on the supplied analysis plan. Run the generated scripts against your actual data to obtain real exploratory findings.`,
+        outliers: "Outlier detection has not been performed. Execute the generated EDA script on your dataset to identify outliers.",
       };
       if (analysis_plan.some(step => step.toLowerCase().includes("outlier"))) {
-        exploratory_findings.description += " Outlier detection explicitly requested.";
+        exploratory_findings.description += " An outlier-detection step was included in the analysis plan.";
       }
 
       serverLogs.push("Script generation and exploratory findings summary completed.");
@@ -811,23 +809,27 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
       return {
         content: [{ type: "text", text: JSON.stringify(output, null, 2) }],
+        structuredContent: output,
       };
     } catch (error: any) {
       console.error("Error in 'generate' tool:", error);
       const errMessages = error instanceof z.ZodError ? error.errors.map(e => e.message) : [error.message];
+      const errorOutput = {
+        status: "error",
+        analysis_scripts: {},
+        exploratory_findings: { description: "Error during script generation." },
+        log: serverLogs.length > 0 ? serverLogs : [`Error processing 'generate' request for project_id: ${args?.project_id || 'unknown'}`],
+        errors: errMessages,
+      };
       return {
+        isError: true,
         content: [
           {
             type: "text",
-            text: JSON.stringify({
-              status: "error",
-              analysis_scripts: {},
-              exploratory_findings: { description: "Error during script generation." },
-              log: serverLogs.length > 0 ? serverLogs : [`Error processing 'generate' request for project_id: ${args?.project_id || 'unknown'}`],
-              errors: errMessages,
-            }, null, 2),
+            text: JSON.stringify(errorOutput, null, 2),
           },
         ],
+        structuredContent: errorOutput,
       };
     }
   }

@@ -5,6 +5,19 @@ All notable changes to the Academic Research MCP Suite will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.3] - 2026-12-11
+
+### Fixed
+
+#### Research Initiator Developer Server (`refine` tool)
+- Return `structuredContent: output` alongside `content` on success, satisfying the MCP `outputSchema` contract — previously the tool declared an `outputSchema` but omitted `structuredContent`, causing clients to report "has an output schema but did not return structured content"
+- Error responses now set `isError: true` and also include `structuredContent` matching the output schema
+
+#### Code Generator v2 (`generate` tool)
+- Same `structuredContent` fix as above
+- Error responses now set `isError: true` with `structuredContent`
+- **Removed misleading exploratory finding**: the `exploratory_findings.description` field previously claimed "data is ready for analysis" without reading or inspecting the supplied data file. It now clearly states that scripts are templates only and no data was inspected; users must run the generated scripts against their own dataset to obtain real findings
+
 ## [1.1.2] - 2026-05-11
 
 ### Changed

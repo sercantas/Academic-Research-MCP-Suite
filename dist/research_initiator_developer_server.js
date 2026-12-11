@@ -143,7 +143,7 @@ const RefineOutputSchema = zod_1.z.object({
 });
 const server = new index_js_1.Server({
     name: "academic-research-initiator-developer",
-    version: "1.0.0",
+    version: "1.1.3",
 }, {
     capabilities: {
         tools: {},
@@ -235,26 +235,30 @@ server.setRequestHandler(types_js_1.CallToolRequestSchema, async (request) => {
                         text: JSON.stringify(output, null, 2),
                     },
                 ],
+                structuredContent: output,
             };
         }
         catch (error) {
             console.error("Error in 'refine' tool:", error);
             const errors = error instanceof zod_1.z.ZodError ? error.errors.map(e => e.message) : [error.message];
+            const errorOutput = {
+                status: "error",
+                refined_question: "",
+                hypotheses: [],
+                operational_definitions: {},
+                lit_review_notes: "",
+                log: [`Error processing project_id: ${args?.project_id || 'unknown'}`],
+                errors: errors,
+            };
             return {
+                isError: true,
                 content: [
                     {
                         type: "text",
-                        text: JSON.stringify({
-                            status: "error",
-                            refined_question: "",
-                            hypotheses: [],
-                            operational_definitions: {},
-                            lit_review_notes: "",
-                            log: [`Error processing project_id: ${args?.project_id || 'unknown'}`],
-                            errors: errors,
-                        }, null, 2),
+                        text: JSON.stringify(errorOutput, null, 2),
                     },
                 ],
+                structuredContent: errorOutput,
             };
         }
     }
