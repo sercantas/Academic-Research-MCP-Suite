@@ -1,5 +1,7 @@
 # Academic Research MCP Suite - Integration Guide
 
+> **Note (1.1.5):** The orchestrator no longer calls other servers. `initiate` returns the next tool call for your AI client to make, and `refine` returns guiding questions instead of generated hypotheses. Sections below that describe automatic server-to-server calls show the original design, not current behavior.
+
 ## Overview
 
 This guide explains how the 6 MCP servers integrate and communicate with each other to create a seamless research workflow.

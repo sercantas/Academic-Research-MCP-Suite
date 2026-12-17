@@ -163,12 +163,12 @@ MCP servers need to be accessible from anywhere on your system. Global installat
 
 | Command | Purpose | Input | Output |
 |---------|---------|-------|--------|
-| `academic-research-orchestrator` | Coordinates workflow | Research question, data | Complete pipeline |
-| `academic-research-initiator` | Refines questions | Vague prompt | Hypotheses, definitions |
+| `academic-research-orchestrator` | Starts a project | Research question, data path | Next tool call and steps |
+| `academic-research-initiator` | Guides question refinement | Question, references | Guiding questions |
 | `academic-data-processor` | Cleans data | Raw CSV | Clean CSV, quality report |
 | `academic-code-generator` | Creates analysis code | Data, hypotheses | Python/R scripts |
 | `academic-code-executor` | Runs scripts | Scripts, data | Results, visualizations |
-| `academic-research-writer` | Generates reports | All components | Publication-ready report |
+| `academic-research-writer` | Generates reports | All components | Draft report |
 
 ## Testing Your Installation
 

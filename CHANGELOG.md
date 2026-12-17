@@ -5,6 +5,17 @@ All notable changes to the Academic Research MCP Suite will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.5] - 2026-12-17
+
+### Security
+
+- **Orchestrator (`initiate`)**: fixed a command injection vulnerability present in earlier releases. User text was inserted into a shell command, so crafted input could run commands on the host. The server no longer runs any commands.
+
+### Changed
+
+- **`initiate`** no longer calls other servers. It returns `next_tool_call` and `next_steps` for the AI client to carry out.
+- **`refine`** no longer generates hypotheses, operational definitions or literature review text. It returns the question unchanged, marks references as not read, and adds `guiding_questions`.
+
 ## [1.1.4] - 2026-12-11
 
 ### Fixed

@@ -3,7 +3,7 @@
 [![npm version](https://badge.fury.io/js/academic-research-mcp-suite.svg)](https://badge.fury.io/js/academic-research-mcp-suite)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Academic Research MCP Suite is a set of six specialized Model Context Protocol (MCP) servers that automate the full academic research pipeline — from refining a vague research question to generating a publication-ready report. Each server handles a distinct stage of the workflow: question development, data processing, code generation, script execution, and report writing, with an orchestrator that coordinates the entire sequence. The suite integrates with all major AI clients (Claude Desktop, Claude Code, Cursor, Gemini CLI, Kiro CLI, and Google's Antigravity IDE) and is designed to be installed once and used everywhere.
+Academic Research MCP Suite is a set of six specialized Model Context Protocol (MCP) servers that support the stages of an academic research workflow: question development, data processing, code generation, script execution, and report writing, plus an orchestrator that starts a project and tells your AI client which tool to call next. The servers provide structure and templates; the reasoning is done by your AI client together with you. They do not search or read literature. The suite integrates with all major AI clients (Claude Desktop, Claude Code, Cursor, Gemini CLI, Kiro CLI, and Google's Antigravity IDE) and is designed to be installed once and used everywhere.
 
 ---
 
@@ -11,8 +11,8 @@ Academic Research MCP Suite is a set of six specialized Model Context Protocol (
 
 | Binary | Role |
 |---|---|
-| `academic-research-orchestrator` | Coordinates the full pipeline end-to-end |
-| `academic-research-initiator` | Refines research questions into testable hypotheses |
+| `academic-research-orchestrator` | Starts a project and returns the next tool call |
+| `academic-research-initiator` | Returns guiding questions for refining a research question |
 | `academic-data-processor` | Cleans and prepares datasets |
 | `academic-code-generator` | Generates statistical analysis scripts (Python, R, JS) |
 | `academic-code-executor` | Runs analysis scripts and captures output |
@@ -68,8 +68,8 @@ The command merges safely — it will not overwrite other MCP servers you alread
 Once configured, talk to any supported AI client naturally:
 
 ```
-"Use the research orchestrator to run a complete study on remote work
- and employee productivity using my survey data at ./data/survey.csv"
+"Use the research orchestrator to start a study on remote work and employee
+ productivity with my survey data at ./data/survey.csv, then follow its next steps"
 ```
 
 Or use individual servers for specific tasks:
@@ -90,15 +90,15 @@ The writer server accepts an optional `style` parameter (`"generic"`, `"apa"`, o
 
 ```
 Research Idea
-    → Initiator   (refine question + hypotheses)
+    → Initiator   (guiding questions for question + hypotheses)
     → Processor   (clean data)
     → Generator   (write analysis code)
     → Executor    (run scripts)
     → Writer      (compose report)
-    → Publication-ready output
+    → Draft report for your review
 ```
 
-The Orchestrator can run this entire sequence in a single prompt.
+The Orchestrator does not run these steps itself. It returns the next tool call, and your AI client makes each call.
 
 ---
 

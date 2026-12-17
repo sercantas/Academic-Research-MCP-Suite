@@ -31,7 +31,15 @@
 {
   "status": "success",
   "project_id": "123",
-  "message": "Project initialized."
+  "workflow_stage": "initiated",
+  "next_tool_call": {
+    "server": "academic-research-initiator",
+    "tool": "refine",
+    "arguments": { "project_id": "123", "prompt": "...", "references": ["paper1.pdf"] }
+  },
+  "next_steps": ["..."],
+  "errors": [],
+  "log": ["..."]
 }
 ```
 
@@ -56,11 +64,12 @@
 ```json
 {
   "status": "success",
-  "refined_question": "...",
-  "hypotheses": ["H1: ..."],
-  "operational_definitions": {...},
-  "lit_review_notes": "...",
-  "log": ["Read 2 sources", "Framed hypothesis using Smith et al. (2020)"],
+  "refined_question": "(the prompt, unchanged)",
+  "hypotheses": [],
+  "operational_definitions": {},
+  "lit_review_notes": "NOT READ: ... (lists the references)",
+  "guiding_questions": ["..."],
+  "log": ["Received 2 references. None were read."],
   "errors": []
 }
 ```

@@ -50,32 +50,11 @@ and job satisfaction. I have survey data from 200 employees in a CSV file
 at ./data/employee_survey.csv
 ```
 
-The orchestrator will:
-1. Refine your research question
-2. Generate hypotheses
-3. Process your data
-4. Generate analysis code
-5. Provide next steps
+The orchestrator creates a project and returns the call to `refine`, followed by the remaining steps. Your AI client makes each call.
 
-**Step 2: Review Refined Question**
+**Step 2: Work Through the Guiding Questions**
 
-The Research Initiator will transform your vague idea into:
-```
-Research Question: How does remote work arrangement (independent variable) 
-affect employee productivity and job satisfaction (dependent variables) 
-among knowledge workers?
-
-Hypotheses:
-H0: There is no significant relationship between remote work and productivity.
-H1: Remote work has a significant positive effect on productivity.
-H2: There is a significant relationship between remote work and job satisfaction.
-H3: Work-life balance moderates the relationship between remote work and productivity.
-
-Operational Definitions:
-- remote_work: Measured by work location (remote/hybrid/office)
-- productivity: Measured via self-reported productivity score (1-10 scale)
-- job_satisfaction: Measured via validated job satisfaction scale
-```
+`refine` returns your question unchanged, marks any references as not read, and lists guiding questions on concepts, measures and hypotheses. Answer them with your AI client before moving on.
 
 **Step 3: Data Processing**
 
@@ -144,7 +123,10 @@ Input:
 {
   "project_id": "study001",
   "prompt": "Does social media affect students?",
-  "references": ["smith2023.pdf", "jones2022.pdf"]
+  "references": [
+    "smith2023.pdf",
+    "jones2022.pdf"
+  ]
 }
 ```
 
@@ -152,41 +134,26 @@ Output:
 ```json
 {
   "status": "success",
-  "refined_question": "How does daily social media usage time (independent variable) affect academic performance (GPA) among college students (measured quantitatively)?",
-  "hypotheses": [
-    "H0: There is no significant relationship between social media usage and GPA.",
-    "H1: Social media usage has a significant negative effect on GPA.",
-    "H2: There is a significant relationship between social media usage and GPA."
+  "refined_question": "Does social media affect students?",
+  "hypotheses": [],
+  "operational_definitions": {},
+  "lit_review_notes": "NOT READ: this tool did not open, verify or summarize any of these references.\n1. smith2023.pdf (not read)\n2. jones2022.pdf (not read)",
+  "guiding_questions": [
+    "What exactly is the puzzle: which pattern, in which population, place and period?",
+    "Which concepts does the question rest on, and how does the literature define each one?",
+    "What would count as an indicator of each concept, and why is it a valid one?",
+    "Which data contain those indicators, and what is the unit of analysis?",
+    "What relationship do you expect, through what mechanism, and what evidence would count against it?",
+    "What else could produce the same pattern (confounders, selection, reverse causation)?"
   ],
-  "operational_definitions": {
-    "social_media_usage": {
-      "concept": "social media usage",
-      "measurement": "Independent variable - measured via validated instrument/scale",
-      "scale_type": "interval/ratio",
-      "data_source": "Survey questionnaire / Observational data"
-    },
-    "gpa": {
-      "concept": "gpa",
-      "measurement": "Dependent variable - measured via outcome metric",
-      "scale_type": "interval/ratio"
-    }
-  }
+  "log": [
+    "Processing project_id: study001",
+    "Received 2 references. None were read.",
+    "No hypotheses or definitions were generated. Work through guiding_questions first."
+  ],
+  "errors": []
 }
 ```
-
-**Example 2: Complex Research Question**
-
-Input:
-```
-"Investigate the moderating effect of age on the relationship between 
-exercise frequency and mental health outcomes in adults"
-```
-
-Output includes:
-- Refined question with clear IV, DV, and moderator
-- Multiple hypotheses including interaction effects
-- Operational definitions for all variables
-- Literature review framework
 
 ### 2. Data Processor Wrangler
 
