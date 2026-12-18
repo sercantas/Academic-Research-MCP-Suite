@@ -60,7 +60,7 @@ const ProcessOutputSchema = zod_1.z.object({
 const tools = [
     {
         name: "process",
-        description: "Processes raw data and prepares datasets for analysis based on research design",
+        description: "Reads a CSV file and reports data quality (types, missing values, duplicates, outliers). Does not change or remove any data.",
         inputSchema: {
             type: "object",
             properties: {
@@ -95,8 +95,64 @@ async function writeDataFile(filePath, data) {
         throw new Error(`Failed to write data file: ${error.message}`);
     }
 }
-function analyzeDataQuality(lines) {
-    if (lines.length === 0) {
+// Minimal CSV reader: quoted fields may contain commas, line breaks and "" (a literal quote).
+function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
+    const src = text.replace(/^\uFEFF/, "");
+    for (let i = 0; i < src.length; i++) {
+        const c = src[i];
+        if (inQuotes) {
+            if (c !== '"')
+                field += c;
+            else if (src[i + 1] === '"') {
+                field += '"';
+                i++;
+            }
+            else
+                inQuotes = false;
+        }
+        else if (c === '"' && field === "")
+            inQuotes = true;
+        else if (c === ",") {
+            row.push(field);
+            field = "";
+        }
+        else if (c === "\n" || c === "\r") {
+            if (c === "\r" && src[i + 1] === "\n")
+                i++;
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+        }
+        else
+            field += c;
+    }
+    if (inQuotes)
+        throw new Error("Malformed CSV: a quoted value is never closed");
+    if (field !== "" || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+    }
+    const nonEmpty = rows.filter(r => r.some(cell => cell.trim()));
+    if (nonEmpty.length < 2)
+        throw new Error("The file needs a header row and at least one data row");
+    const width = nonEmpty[0].length;
+    nonEmpty.forEach((r, i) => {
+        if (r.length !== width) {
+            throw new Error(`Malformed CSV: data row ${i} has ${r.length} values but the header has ${width}`);
+        }
+    });
+    return nonEmpty;
+}
+function isMissing(value) {
+    return ["", "na", "null"].includes(value.trim().toLowerCase());
+}
+function analyzeDataQuality(rows) {
+    if (rows.length === 0) {
         return {
             totalRows: 0,
             totalColumns: 0,
@@ -108,8 +164,8 @@ function analyzeDataQuality(lines) {
             summary: "No data to analyze"
         };
     }
-    const headers = lines[0].split(',').map(h => h.trim());
-    const dataRows = lines.slice(1);
+    const headers = rows[0].map(h => h.trim());
+    const dataRows = rows.slice(1);
     const missingValues = {};
     const missingPercentage = {};
     const dataTypes = {};
@@ -121,10 +177,10 @@ function analyzeDataQuality(lines) {
     });
     // Analyze each row
     dataRows.forEach(row => {
-        const cells = row.split(',').map(c => c.trim());
+        const cells = row.map(c => c.trim());
         headers.forEach((header, index) => {
             const value = cells[index] || '';
-            if (!value || value.toLowerCase() === 'na' || value.toLowerCase() === 'null') {
+            if (isMissing(value)) {
                 missingValues[header]++;
             }
             else {
@@ -140,12 +196,12 @@ function analyzeDataQuality(lines) {
     // Detect outliers for numeric columns
     const outliers = {};
     headers.forEach(header => {
-        if (dataTypes[header] === 'numeric') {
+        if (dataTypes[header] === 'numeric' || dataTypes[header] === 'integer') {
             outliers[header] = detectOutliers(columnData[header]);
         }
     });
     // Detect duplicate rows
-    const uniqueRows = new Set(dataRows);
+    const uniqueRows = new Set(dataRows.map(row => JSON.stringify(row)));
     const duplicateRows = dataRows.length - uniqueRows.size;
     const summary = `Data Quality Summary: ${dataRows.length} rows, ${headers.length} columns. 
 Missing data ranges from ${Math.min(...Object.values(missingPercentage)).toFixed(1)}% to ${Math.max(...Object.values(missingPercentage)).toFixed(1)}%. 
@@ -196,102 +252,38 @@ function detectOutliers(values) {
     const upperBound = q3 + 1.5 * iqr;
     return numbers.filter(n => n < lowerBound || n > upperBound);
 }
-function handleMissingData(lines, strategy = 'remove') {
-    const log = [];
-    const headers = lines[0].split(',').map(h => h.trim());
-    const dataRows = lines.slice(1);
-    if (strategy === 'remove') {
-        const cleanedRows = dataRows.filter(row => {
-            const cells = row.split(',');
-            return cells.every(cell => cell.trim() && cell.trim().toLowerCase() !== 'na');
-        });
-        log.push(`Removed ${dataRows.length - cleanedRows.length} rows with missing values`);
-        return { cleanedLines: [lines[0], ...cleanedRows], log };
-    }
-    // For other strategies, would implement imputation
-    log.push(`Applied ${strategy} imputation strategy`);
-    return { cleanedLines: lines, log };
-}
-function processCSVData(rawData, hypotheses, operationalDefs) {
+function processCSVData(rawData, operationalDefs) {
     const processingSteps = [];
     const decisions = [];
-    // Parse CSV data
-    const lines = rawData.split('\n').filter(line => line.trim());
-    processingSteps.push(`Initial data: ${lines.length} rows`);
-    // Remove empty rows
-    const nonEmptyLines = lines.filter(line => line.split(',').some(cell => cell.trim()));
-    processingSteps.push(`After removing empty rows: ${nonEmptyLines.length} rows`);
-    decisions.push("Removed empty rows to ensure data quality");
-    // Analyze data quality
-    processingSteps.push("Performing comprehensive data quality analysis...");
-    const qualityReport = analyzeDataQuality(nonEmptyLines);
+    const rows = parseCSV(rawData);
+    const headers = rows[0].map(h => h.trim());
+    const qualityReport = analyzeDataQuality(rows);
     processingSteps.push(qualityReport.summary);
-    // Header validation
-    if (nonEmptyLines.length > 0) {
-        const headers = nonEmptyLines[0].split(',').map(h => h.trim());
-        processingSteps.push(`Detected columns: ${headers.join(', ')}`);
-        // Check for required columns based on operational definitions
-        const requiredColumns = Object.keys(operationalDefs);
-        const missingColumns = requiredColumns.filter(col => !headers.some(h => h.toLowerCase().includes(col.toLowerCase())));
-        if (missingColumns.length > 0) {
-            processingSteps.push(`Warning: Missing expected columns: ${missingColumns.join(', ')}`);
-            decisions.push(`Proceeding without columns: ${missingColumns.join(', ')} - may need manual data mapping`);
-        }
-        // Report data types
-        Object.entries(qualityReport.dataTypes).forEach(([col, type]) => {
-            processingSteps.push(`Column '${col}' detected as ${type}`);
-        });
-        // Report missing data
-        Object.entries(qualityReport.missingPercentage).forEach(([col, pct]) => {
-            if (pct > 0) {
-                processingSteps.push(`Column '${col}' has ${pct.toFixed(1)}% missing values`);
-                if (pct > 30) {
-                    decisions.push(`High missing data in '${col}' (${pct.toFixed(1)}%) - consider removal or imputation`);
-                }
-            }
-        });
-        // Report outliers
-        Object.entries(qualityReport.outliers).forEach(([col, outlierValues]) => {
-            if (outlierValues.length > 0) {
-                processingSteps.push(`Column '${col}' has ${outlierValues.length} outliers detected`);
-                decisions.push(`Outliers in '${col}' will be flagged but retained for analysis`);
-            }
-        });
+    processingSteps.push(`Detected columns: ${headers.join(', ')}`);
+    const missingColumns = Object.keys(operationalDefs)
+        .filter(col => !headers.some(h => h.toLowerCase().includes(col.toLowerCase())));
+    if (missingColumns.length > 0) {
+        processingSteps.push(`Warning: Missing expected columns: ${missingColumns.join(', ')}`);
     }
-    // Handle missing data
-    const { cleanedLines, log: missingDataLog } = handleMissingData(nonEmptyLines, 'remove');
-    processingSteps.push(...missingDataLog);
-    decisions.push("Applied listwise deletion for missing data (rows with any missing values removed)");
-    // Remove duplicates
-    const uniqueLines = [cleanedLines[0]]; // Keep header
-    const seenRows = new Set();
-    for (let i = 1; i < cleanedLines.length; i++) {
-        if (!seenRows.has(cleanedLines[i])) {
-            uniqueLines.push(cleanedLines[i]);
-            seenRows.add(cleanedLines[i]);
-        }
-    }
-    if (cleanedLines.length !== uniqueLines.length) {
-        processingSteps.push(`Removed ${cleanedLines.length - uniqueLines.length} duplicate rows`);
-        decisions.push("Duplicate rows removed to ensure data integrity");
-    }
-    // Process based on hypotheses
-    hypotheses.forEach((hypothesis, index) => {
-        processingSteps.push(`Validated data structure for hypothesis ${index + 1}: ${hypothesis.substring(0, 50)}...`);
-        decisions.push(`Data prepared for hypothesis ${index + 1} testing`);
+    Object.entries(qualityReport.dataTypes).forEach(([col, type]) => {
+        processingSteps.push(`Column '${col}' detected as ${type}`);
     });
-    const cleanedData = uniqueLines.join('\n');
-    return {
-        cleanedData,
-        processingSteps,
-        decisions,
-        qualityReport,
-    };
+    Object.entries(qualityReport.missingPercentage).forEach(([col, pct]) => {
+        if (pct > 0)
+            processingSteps.push(`Column '${col}' has ${pct.toFixed(1)}% missing values`);
+    });
+    Object.entries(qualityReport.outliers).forEach(([col, values]) => {
+        if (values.length > 0)
+            processingSteps.push(`Column '${col}' has ${values.length} outliers flagged`);
+    });
+    decisions.push("No rows or values were changed or removed");
+    decisions.push("How to handle missing values, duplicates and outliers is for the researcher to decide");
+    return { cleanedData: rawData, processingSteps, decisions, qualityReport };
 }
 // Create and configure the server
 const server = new index_js_1.Server({
     name: "academic-data-processor-wrangler",
-    version: "1.0.0",
+    version: "1.1.6",
 }, {
     capabilities: {
         tools: {},
@@ -312,23 +304,11 @@ server.setRequestHandler(types_js_1.CallToolRequestSchema, async (request) => {
             const validatedArgs = ProcessInputSchema.parse(args);
             serverLogs.push("Input validation successful");
             // Read raw data
-            let rawData;
-            try {
-                rawData = await readDataFile(validatedArgs.raw_data);
-                serverLogs.push(`Successfully read raw data from: ${validatedArgs.raw_data}`);
-            }
-            catch (error) {
-                // If file doesn't exist, create sample data for demonstration
-                rawData = `id,productivity_score,satisfaction_rating,work_location,hours_worked
-1,85,4.2,remote,40
-2,78,3.8,office,42
-3,92,4.5,remote,38
-4,73,3.2,office,45
-5,88,4.1,remote,39`;
-                serverLogs.push(`Raw data file not found, using sample data for demonstration`);
-            }
+            // A missing or unreadable file is an error. Never substitute other data.
+            const rawData = await readDataFile(validatedArgs.raw_data);
+            serverLogs.push(`Successfully read raw data from: ${validatedArgs.raw_data}`);
             // Process the data
-            const { cleanedData, processingSteps, decisions, qualityReport, } = processCSVData(rawData, validatedArgs.hypotheses, validatedArgs.operational_definitions);
+            const { cleanedData, processingSteps, decisions, qualityReport, } = processCSVData(rawData, validatedArgs.operational_definitions);
             serverLogs.push(...processingSteps);
             // Create output file path
             const outputDir = "./processed_data";
@@ -356,7 +336,7 @@ ${Object.entries(validatedArgs.operational_definitions).map(([key, value]) => `-
 DATA QUALITY SUMMARY
 - Total Rows: ${qualityReport.totalRows}
 - Total Columns: ${qualityReport.totalColumns}
-- Duplicate Rows Removed: ${qualityReport.duplicateRows}
+- Duplicate Rows Found (kept): ${qualityReport.duplicateRows}
 
 Missing Data Analysis:
 ${Object.entries(qualityReport.missingPercentage).map(([col, pct]) => `  - ${col}: ${pct.toFixed(1)}% missing`).join('\n')}

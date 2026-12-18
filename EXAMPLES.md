@@ -60,16 +60,15 @@ The orchestrator creates a project and returns the call to `refine`, followed by
 
 The Data Processor will:
 - Analyze data quality (missing values, outliers, duplicates)
-- Clean the dataset
 - Generate a quality report
-- Prepare data for analysis
+- Leave every row and value unchanged, so you decide how to clean them
 
 Output:
 ```
 Data Quality Report:
 - 200 rows, 8 columns
 - Missing data: 2.5% average
-- 3 duplicate rows removed
+- 3 duplicate rows found (kept)
 - 5 outliers detected in productivity_score
 - All variables properly typed
 ```
@@ -157,7 +156,7 @@ Output:
 
 ### 2. Data Processor Wrangler
 
-**Example 1: Basic Data Cleaning**
+**Example 1: Data Quality Report**
 
 Input CSV:
 ```csv
@@ -169,19 +168,16 @@ id,age,income,satisfaction
 5,35,75000,4.8
 ```
 
-Output:
+Output (shortened):
 ```json
 {
   "status": "success",
-  "cleaned_data": "./processed_data/study001_cleaned.csv",
+  "cleaned_data": "processed_data/study001_cleaned.csv",
   "processing_log": [
-    "Initial data: 5 rows",
-    "After removing empty rows: 4 rows",
-    "Column 'income' has 20.0% missing values",
-    "Removed 1 rows with missing values",
-    "Data prepared for hypothesis testing"
+    "Data Quality Summary: 5 rows, 4 columns. ...",
+    "Column 'income' has 40.0% missing values"
   ],
-  "decision_rationale": "Applied listwise deletion for missing data..."
+  "decision_rationale": "... No rows or values were changed or removed ..."
 }
 ```
 

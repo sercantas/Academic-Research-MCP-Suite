@@ -5,6 +5,19 @@ All notable changes to the Academic Research MCP Suite will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.6] - 2026-12-17
+
+### Fixed
+
+- **`process`** no longer substitutes built-in sample data when the input file cannot be read; it returns an error.
+- **`process`** reads quoted CSV values containing commas or line breaks, and rejects malformed rows.
+- Outlier detection now also covers whole-number columns.
+
+### Changed
+
+- **`process`** reports missing values and duplicates but no longer removes any rows. `cleaned_data` is an unchanged copy of the input.
+- Removed `node` from `peerDependencies`, which could install an extra copy of Node.
+
 ## [1.1.5] - 2026-12-17
 
 ### Security
