@@ -14,7 +14,7 @@ const ProcessInputSchema = z.object({
   project_id: z.string(),
   refined_question: z.string(),
   hypotheses: z.array(z.string()),
-  operational_definitions: z.record(z.any()),
+  operational_definitions: z.record(z.string(), z.any()),
   raw_data: z.string(),
 });
 
@@ -274,7 +274,7 @@ function processCSVData(rawData: string, operationalDefs: Record<string, any>): 
 const server = new Server(
   {
     name: "academic-data-processor-wrangler",
-    version: "1.1.6",
+    version: "1.1.7",
   },
   {
     capabilities: {
@@ -388,7 +388,7 @@ RECOMMENDATIONS
     throw new Error(`Unknown tool: ${name}`);
   } catch (error: any) {
     serverLogs.push(`Error in '${name}' tool: ${error.message}`);
-    const errMessages = error instanceof z.ZodError ? error.errors.map(e => e.message) : [error.message];
+    const errMessages = error instanceof z.ZodError ? error.issues.map(e => e.message) : [error.message];
     
     const errorResponse = {
       status: "error",

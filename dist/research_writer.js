@@ -251,7 +251,7 @@ async function createReportFile(projectId, content) {
 // Create and configure the server
 const server = new index_js_1.Server({
     name: "academic-research-writer",
-    version: "1.0.0",
+    version: "1.1.7",
 }, {
     capabilities: {
         tools: {},
@@ -332,7 +332,7 @@ ${references}
     }
     catch (error) {
         serverLogs.push(`Error in '${name}' tool: ${error.message}`);
-        const errMessages = error instanceof zod_1.z.ZodError ? error.errors.map(e => e.message) : [error.message];
+        const errMessages = error instanceof zod_1.z.ZodError ? error.issues.map(e => e.message) : [error.message];
         const errorResponse = {
             status: "error",
             research_report: "",

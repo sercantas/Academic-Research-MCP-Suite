@@ -46,7 +46,7 @@ const execAsync = (0, util_1.promisify)(child_process_1.exec);
 // Define schemas based on API_CONTRACT_Version2.md
 const RunInputSchema = zod_1.z.object({
     project_id: zod_1.z.string(),
-    scripts: zod_1.z.record(zod_1.z.string()), // filename -> code content
+    scripts: zod_1.z.record(zod_1.z.string(), zod_1.z.string()), // filename -> code content
     data: zod_1.z.string(), // path to data file
     environment: zod_1.z.string().optional().default("python"), // python, r, node
 });
@@ -148,7 +148,7 @@ async function executeNodeScript(scriptPath, dataPath, workDir) {
 // Create and configure the server
 const server = new index_js_1.Server({
     name: "academic-code-executor",
-    version: "1.0.0",
+    version: "1.1.7",
 }, {
     capabilities: {
         tools: {},
@@ -259,7 +259,7 @@ ${errors.length > 0 ? `Errors:\n${errors.join('\n')}` : 'No errors occurred.'}`;
     }
     catch (error) {
         serverLogs.push(`Error in '${name}' tool: ${error.message}`);
-        const errMessages = error instanceof zod_1.z.ZodError ? error.errors.map(e => e.message) : [error.message];
+        const errMessages = error instanceof zod_1.z.ZodError ? error.issues.map(e => e.message) : [error.message];
         const errorResponse = {
             status: "error",
             execution_logs: [],

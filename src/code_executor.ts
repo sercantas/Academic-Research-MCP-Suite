@@ -16,7 +16,7 @@ const execAsync = promisify(exec);
 // Define schemas based on API_CONTRACT_Version2.md
 const RunInputSchema = z.object({
   project_id: z.string(),
-  scripts: z.record(z.string()), // filename -> code content
+  scripts: z.record(z.string(), z.string()), // filename -> code content
   data: z.string(), // path to data file
   environment: z.string().optional().default("python"), // python, r, node
 });
@@ -144,7 +144,7 @@ async function executeNodeScript(scriptPath: string, dataPath: string, workDir: 
 const server = new Server(
   {
     name: "academic-code-executor",
-    version: "1.0.0",
+    version: "1.1.7",
   },
   {
     capabilities: {
@@ -272,7 +272,7 @@ ${errors.length > 0 ? `Errors:\n${errors.join('\n')}` : 'No errors occurred.'}`;
     throw new Error(`Unknown tool: ${name}`);
   } catch (error: any) {
     serverLogs.push(`Error in '${name}' tool: ${error.message}`);
-    const errMessages = error instanceof z.ZodError ? error.errors.map(e => e.message) : [error.message];
+    const errMessages = error instanceof z.ZodError ? error.issues.map(e => e.message) : [error.message];
     
     const errorResponse = {
       status: "error",

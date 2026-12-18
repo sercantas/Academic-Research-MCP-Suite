@@ -50,7 +50,7 @@ const tools: Tool[] = [
 const server = new Server(
   {
     name: "academic-research-orchestrator",
-    version: "1.1.5",
+    version: "1.1.7",
   },
   {
     capabilities: {

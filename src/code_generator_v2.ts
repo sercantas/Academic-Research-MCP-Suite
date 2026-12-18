@@ -667,7 +667,7 @@ const GenerateOutputSchema = z.object({
 const server = new Server(
   {
     name: "academic-code-generator", // Updated name
-    version: "1.1.3",
+    version: "1.1.7",
   },
   {
     capabilities: {
@@ -813,7 +813,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       };
     } catch (error: any) {
       console.error("Error in 'generate' tool:", error);
-      const errMessages = error instanceof z.ZodError ? error.errors.map(e => e.message) : [error.message];
+      const errMessages = error instanceof z.ZodError ? error.issues.map(e => e.message) : [error.message];
       const errorOutput = {
         status: "error",
         analysis_scripts: {},

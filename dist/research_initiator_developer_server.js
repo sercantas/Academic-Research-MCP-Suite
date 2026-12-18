@@ -43,7 +43,7 @@ const RefineOutputSchema = zod_1.z.object({
 });
 const server = new index_js_1.Server({
     name: "academic-research-initiator-developer",
-    version: "1.1.5",
+    version: "1.1.7",
 }, {
     capabilities: {
         tools: {},
@@ -115,7 +115,7 @@ server.setRequestHandler(types_js_1.CallToolRequestSchema, async (request) => {
         }
         catch (error) {
             console.error("Error in 'refine' tool:", error);
-            const errors = error instanceof zod_1.z.ZodError ? error.errors.map(e => e.message) : [error.message];
+            const errors = error instanceof zod_1.z.ZodError ? error.issues.map(e => e.message) : [error.message];
             const errorOutput = {
                 status: "error",
                 refined_question: "",

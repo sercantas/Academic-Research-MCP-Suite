@@ -5,6 +5,16 @@ All notable changes to the Academic Research MCP Suite will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.7] - 2026-12-17
+
+### Security
+
+- Raised minimum versions of `@modelcontextprotocol/sdk` (1.32.3) and `zod` (4.6.7) to releases without the advisories reported by `npm audit`, and refreshed the lockfile.
+
+### Changed
+
+- Removed the unused `uuid` dependency.
+
 ## [1.1.6] - 2026-12-17
 
 ### Fixed

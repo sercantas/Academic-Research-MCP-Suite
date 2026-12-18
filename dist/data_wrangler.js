@@ -45,7 +45,7 @@ const ProcessInputSchema = zod_1.z.object({
     project_id: zod_1.z.string(),
     refined_question: zod_1.z.string(),
     hypotheses: zod_1.z.array(zod_1.z.string()),
-    operational_definitions: zod_1.z.record(zod_1.z.any()),
+    operational_definitions: zod_1.z.record(zod_1.z.string(), zod_1.z.any()),
     raw_data: zod_1.z.string(),
 });
 const ProcessOutputSchema = zod_1.z.object({
@@ -283,7 +283,7 @@ function processCSVData(rawData, operationalDefs) {
 // Create and configure the server
 const server = new index_js_1.Server({
     name: "academic-data-processor-wrangler",
-    version: "1.1.6",
+    version: "1.1.7",
 }, {
     capabilities: {
         tools: {},
@@ -377,7 +377,7 @@ RECOMMENDATIONS
     }
     catch (error) {
         serverLogs.push(`Error in '${name}' tool: ${error.message}`);
-        const errMessages = error instanceof zod_1.z.ZodError ? error.errors.map(e => e.message) : [error.message];
+        const errMessages = error instanceof zod_1.z.ZodError ? error.issues.map(e => e.message) : [error.message];
         const errorResponse = {
             status: "error",
             cleaned_data: "",

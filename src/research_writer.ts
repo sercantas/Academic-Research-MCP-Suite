@@ -245,7 +245,7 @@ async function createReportFile(projectId: string, content: string): Promise<str
 const server = new Server(
   {
     name: "academic-research-writer",
-    version: "1.0.0",
+    version: "1.1.7",
   },
   {
     capabilities: {
@@ -361,7 +361,7 @@ ${references}
     throw new Error(`Unknown tool: ${name}`);
   } catch (error: any) {
     serverLogs.push(`Error in '${name}' tool: ${error.message}`);
-    const errMessages = error instanceof z.ZodError ? error.errors.map(e => e.message) : [error.message];
+    const errMessages = error instanceof z.ZodError ? error.issues.map(e => e.message) : [error.message];
     
     const errorResponse = {
       status: "error",

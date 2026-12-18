@@ -44,7 +44,7 @@ const tools = [
 // Create and configure the server
 const server = new index_js_1.Server({
     name: "academic-research-orchestrator",
-    version: "1.1.5",
+    version: "1.1.7",
 }, {
     capabilities: {
         tools: {},
